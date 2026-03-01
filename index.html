@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gyan Kendra Coaching Centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary: #3B4CCA;
+  --primary-dark: #2D3AAB;
+  --primary-light: #EEF0FF;
+  --accent: #FF6B35;
+  --accent-light: #FFF0EB;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --danger: #EF4444;
+  --danger-light: #FEE2E2;
+  --bg: #F1F4FF;
+  --card: #FFFFFF;
+  --text: #1A1D3A;
+  --text-muted: #6B7280;
+  --text-light: #9CA3AF;
+  --border: #E5E7F0;
+  --shadow-sm: 0 1px 3px rgba(59,76,202,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(59,76,202,0.12), 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 40px rgba(59,76,202,0.16), 0 4px 12px rgba(0,0,0,0.08);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --nav-height: 68px;
+  --header-height: 60px;
+  --font-heading: 'Sora', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow-x: hidden;
+}
+button { cursor: pointer; border: none; outline: none; font-family: var(--font-body); }
+input, textarea, select { font-family: var(--font-body); outline: none; border: none; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ===== AUTH SCREEN ===== */
+#screen-auth {
+  background: linear-gradient(160deg, var(--primary) 0%, #6C63FF 100%);
+  min-height: 100vh; display: none; flex-direction: column;
+}
+#screen-auth.active { display: flex; }
+.auth-top {
+  padding: 60px 32px 32px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.auth-logo-wrap {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: white; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  margin-bottom: 16px;
+}
+.auth-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.auth-app-name {
+  font-family: var(--font-heading); font-size: 20px; font-weight: 800;
+  color: white; text-align: center; line-height: 1.3;
+}
+.auth-tagline { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+.auth-card {
+  background: white; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  flex: 1; padding: 28px 24px 32px;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.12);
+}
+.auth-tabs {
+  display: flex; background: var(--bg); border-radius: var(--radius-sm);
+  padding: 4px; margin-bottom: 24px;
+}
+.auth-tab {
+  flex: 1; padding: 10px; border-radius: 8px;
+  font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+  background: transparent; color: var(--text-muted);
+  transition: all 0.25s ease;
+}
+.auth-tab.active {
+  background: var(--primary); color: white;
+  box-shadow: var(--shadow-sm);
+}
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-input {
+  width: 100%; padding: 13px 16px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 15px; color: var(--text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,76,202,0.1); }
+.form-input.error { border-color: var(--danger); }
+.input-error { font-size: 11px; color: var(--danger); margin-top: 4px; display: none; }
+.input-error.show { display: block; }
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: var(--primary); color: white;
+  border-radius: var(--radius-sm); font-family: var(--font-heading);
+  font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+  transition: all 0.2s ease; position: relative; overflow: hidden;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.6; pointer-events: none; }
+.auth-msg {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; margin-top: 12px; display: none;
+}
+.auth-msg.error { background: var(--danger-light); color: var(--danger); display: block; }
+.auth-msg.success { background: var(--success-light); color: var(--success); display: block; }
+
+/* ===== PROFILE COMPLETE SCREEN ===== */
+#screen-profile {
+  background: var(--bg); min-height: 100vh;
+}
+.profile-complete-header {
+  background: var(--primary); padding: 40px 24px 28px;
+  color: white;
+}
+.profile-complete-header h1 {
+  font-family: var(--font-heading); font-size: 24px; font-weight: 800;
+}
+.profile-complete-header p { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+.profile-complete-form { padding: 24px; }
+.section-card {
+  background: var(--card); border-radius: var(--radius-md);
+  padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+
+/* ===== MAIN APP ===== */
+#screen-app { display: none; flex-direction: column; min-height: 100vh; }
+#screen-app.active { display: flex; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--card); height: var(--header-height);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  box-shadow: 0 1px 0 var(--border), var(--shadow-sm);
+}
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.header-logo {
+  width: 36px; height: 36px; border-radius: 50%;
+  overflow: hidden; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(59,76,202,0.2);
+}
+.header-logo img { width: 100%; height: 100%; object-fit: cover; }
+.header-title { font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.header-subtitle { font-size: 11px; color: var(--text-muted); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--bg); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; transition: background 0.2s ease;
+}
+.icon-btn:active { background: var(--primary-light); }
+.notif-badge {
+  position: absolute; top: 4px; right: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); color: white;
+  font-size: 9px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+.notif-badge.show { display: flex; }
+
+/* Tab Content */
+.tab-content { display: none; flex: 1; overflow-y: auto; padding-bottom: calc(var(--nav-height) + 16px); }
+.tab-content.active { display: block; }
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  height: var(--nav-height); background: var(--card);
+  display: flex; align-items: stretch;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(59,76,202,0.08);
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+  background: transparent; cursor: pointer;
+  transition: all 0.2s ease; position: relative;
+}
+.nav-item::before {
+  content: ''; position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%); width: 0; height: 3px;
+  background: var(--primary); border-radius: 0 0 3px 3px;
+  transition: width 0.3s ease;
+}
+.nav-item.active::before { width: 40px; }
+.nav-icon { transition: transform 0.2s ease; }
+.nav-item.active .nav-icon { transform: scale(1.1); }
+.nav-icon svg { width: 22px; height: 22px; stroke: var(--text-light); transition: stroke 0.2s ease; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item.active .nav-icon svg { stroke: var(--primary); }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text-light); transition: color 0.2s ease; }
+.nav-item.active .nav-label { color: var(--primary); }
+
+/* ===== HOME TAB ===== */
+.home-welcome {
+  background: linear-gradient(135deg, var(--primary) 0%, #5A65D0 100%);
+  margin: 16px; border-radius: var(--radius-md); padding: 20px;
+  color: white; position: relative; overflow: hidden;
+}
+.home-welcome::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.home-welcome::after {
+  content: ''; position: absolute; bottom: -30px; right: 20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.welcome-small { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+.welcome-name { font-family: var(--font-heading); font-size: 22px; font-weight: 800; margin-top: 2px; }
+.welcome-subtitle { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+
+/* Slider */
+.slider-section { margin: 0 16px 20px; }
+.slider-wrap {
+  position: relative; border-radius: var(--radius-md);
+  overflow: hidden; background: #ddd;
+  aspect-ratio: 16/9; box-shadow: var(--shadow-md);
+}
+.slide {
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity 0.7s ease; background: #ccc;
+}
+.slide.active { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; }
+.slide-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary));
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary); font-size: 14px; font-weight: 600;
+}
+.slider-dots {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 5px;
+}
+.slider-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.6); transition: all 0.3s ease;
+}
+.slider-dot.active { background: white; width: 18px; border-radius: 3px; }
+
+/* Announcements Banner */
+.announcements-banner {
+  margin: 0 16px 16px; background: linear-gradient(135deg, #FFF8E7, #FFFBF0);
+  border: 1px solid #FDE68A; border-radius: var(--radius-sm);
+  padding: 12px 16px; display: none;
+  align-items: center; gap: 10px;
+}
+.announcements-banner.show { display: flex; }
+.ann-icon { width: 32px; height: 32px; border-radius: 8px; background: #F59E0B; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ann-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; }
+.ann-text { flex: 1; font-size: 13px; color: #92400E; font-weight: 500; }
+.ann-count { font-size: 11px; background: #F59E0B; color: white; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+
+/* Search */
+.search-wrap { margin: 0 16px 16px; position: relative; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
+.search-icon svg { width: 18px; height: 18px; stroke: var(--text-muted); fill: none; stroke-width: 2; }
+.search-input {
+  width: 100%; padding: 12px 16px 12px 44px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px; color: var(--text);
+  transition: all 0.2s ease;
+}
+.search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,76,202,0.08); }
+
+/* Section Header */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 12px; }
+.section-title { font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text); }
+.section-count { font-size: 12px; color: var(--text-muted); background: var(--bg); padding: 3px 10px; border-radius: 20px; }
+
+/* Course Cards */
+.courses-list { padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+.course-card {
+  background: var(--card); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--border);
+}
+.course-card:active { transform: scale(0.99); }
+.course-image-wrap { position: relative; aspect-ratio: 16/9; background: var(--primary-light); overflow: hidden; }
+.course-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.course-price-badge {
+  position: absolute; bottom: 10px; right: 10px;
+  background: var(--primary); color: white;
+  padding: 4px 12px; border-radius: 20px;
+  font-family: var(--font-heading); font-size: 14px; font-weight: 700;
+}
+.course-body { padding: 16px; }
+.course-title { font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.course-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course-actions { display: flex; gap: 8px; }
+.btn-like {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text-muted);
+  border: 1.5px solid var(--border); transition: all 0.2s ease;
+}
+.btn-like.liked { background: #FEE2E2; color: #EF4444; border-color: #FECACA; }
+.btn-like svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; transition: all 0.2s ease; }
+.btn-like.liked svg { fill: #EF4444; }
+.btn-comment {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text-muted);
+  border: 1.5px solid var(--border); transition: all 0.2s ease;
+}
+.btn-comment svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.btn-purchase {
+  flex: 1; padding: 9px 14px; border-radius: var(--radius-sm);
+  background: var(--accent); color: white;
+  font-family: var(--font-heading); font-size: 13px; font-weight: 700;
+  text-align: center; transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(255,107,53,0.25);
+}
+.btn-purchase:active { transform: scale(0.97); }
+.course-comments { padding: 0 16px 16px; display: none; }
+.course-comments.show { display: block; }
+.comments-list { margin-bottom: 10px; max-height: 200px; overflow-y: auto; }
+.comment-item {
+  padding: 10px; background: var(--bg); border-radius: var(--radius-sm);
+  margin-bottom: 8px; position: relative;
+}
+.comment-author { font-size: 12px; font-weight: 700; color: var(--primary); }
+.comment-text { font-size: 13px; color: var(--text); margin-top: 2px; }
+.comment-time { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.comment-input-wrap { display: flex; gap: 8px; }
+.comment-input {
+  flex: 1; padding: 10px 14px; background: var(--bg);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text);
+  transition: border-color 0.2s ease;
+}
+.comment-input:focus { border-color: var(--primary); }
+.btn-send {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  background: var(--primary); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.btn-send svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.no-courses {
+  text-align: center; padding: 48px 24px; color: var(--text-muted);
+}
+.no-courses svg { width: 48px; height: 48px; stroke: var(--border); fill: none; stroke-width: 1.5; margin: 0 auto 12px; }
+.no-courses p { font-size: 14px; }
+
+/* ===== PURCHASES TAB ===== */
+.purchases-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.purchase-card {
+  background: var(--card); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+  border: 1px solid var(--border);
+}
+.purchase-header { padding: 16px; }
+.purchase-course-title { font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--text); }
+.purchase-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.purchase-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+  margin-top: 8px;
+}
+.status-pending { background: var(--warning-light); color: #92400E; }
+.status-approved { background: var(--success-light); color: #065F46; }
+.status-denied { background: var(--danger-light); color: #991B1B; }
+.purchase-content { border-top: 1px solid var(--border); padding: 16px; }
+.pdf-list { display: flex; flex-direction: column; gap: 10px; }
+.pdf-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px; background: var(--bg); border-radius: var(--radius-sm);
+}
+.pdf-info { flex: 1; }
+.pdf-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.pdf-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.pdf-actions { display: flex; gap: 6px; }
+.btn-view {
+  padding: 6px 12px; border-radius: 8px;
+  background: var(--primary); color: white;
+  font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+}
+.btn-view svg { width: 12px; height: 12px; stroke: white; fill: none; stroke-width: 2; }
+.btn-download {
+  padding: 6px 12px; border-radius: 8px;
+  background: var(--success-light); color: var(--success);
+  font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+}
+.btn-download svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+.deadline-info {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; background: var(--warning-light); border-radius: var(--radius-sm);
+  margin-bottom: 12px; font-size: 12px; color: #92400E; font-weight: 600;
+}
+.deadline-info svg { width: 14px; height: 14px; stroke: #92400E; fill: none; stroke-width: 2; flex-shrink: 0; }
+.no-purchases {
+  text-align: center; padding: 64px 24px; color: var(--text-muted);
+}
+.no-purchases svg { width: 56px; height: 56px; stroke: var(--border); fill: none; stroke-width: 1.5; margin: 0 auto 16px; display: block; }
+.no-purchases h3 { font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.no-purchases p { font-size: 13px; line-height: 1.5; }
+
+/* ===== PROFILE TAB ===== */
+.profile-hero {
+  background: linear-gradient(135deg, var(--primary) 0%, #5A65D0 100%);
+  padding: 32px 24px; display: flex; flex-direction: column; align-items: center;
+  position: relative; overflow: hidden;
+}
+.profile-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 130px; height: 130px; border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.profile-avatar svg { width: 36px; height: 36px; stroke: white; fill: none; stroke-width: 1.5; }
+.profile-hero-name { font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: white; }
+.profile-hero-email { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+.profile-form { padding: 16px; }
+.profile-card {
+  background: var(--card); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  margin-bottom: 16px; overflow: hidden;
+}
+.profile-card-header {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  font-family: var(--font-heading); font-size: 13px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+}
+.profile-card-body { padding: 16px; }
+.btn-save {
+  width: 100%; padding: 14px; background: var(--primary); color: white;
+  border-radius: var(--radius-sm); font-family: var(--font-heading);
+  font-size: 15px; font-weight: 700; transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(59,76,202,0.3);
+}
+.btn-save:active { transform: scale(0.98); }
+.btn-logout {
+  width: 100%; padding: 14px; background: var(--danger-light); color: var(--danger);
+  border-radius: var(--radius-sm); font-family: var(--font-heading);
+  font-size: 15px; font-weight: 700; transition: all 0.2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-logout svg { width: 18px; height: 18px; stroke: var(--danger); fill: none; stroke-width: 2; }
+.save-feedback {
+  text-align: center; padding: 10px; font-size: 13px; font-weight: 600;
+  border-radius: var(--radius-sm); margin-top: 8px; display: none;
+}
+.save-feedback.success { background: var(--success-light); color: var(--success); display: block; }
+.save-feedback.error { background: var(--danger-light); color: var(--danger); display: block; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(26,29,58,0.6);
+  z-index: 200; display: none; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal-sheet {
+  background: var(--card); width: 100%; max-width: 480px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  max-height: 90vh; display: flex; flex-direction: column;
+  animation: slide-up 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 40px; height: 4px; background: var(--border);
+  border-radius: 2px; margin: 12px auto 0;
+}
+.modal-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-family: var(--font-heading); font-size: 17px; font-weight: 700; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close svg { width: 16px; height: 16px; stroke: var(--text-muted); fill: none; stroke-width: 2.5; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+
+/* PDF Viewer Modal */
+#pdf-modal .modal-sheet { max-height: 95vh; }
+.pdf-frame-wrap {
+  width: 100%; aspect-ratio: 3/4; border-radius: var(--radius-sm);
+  overflow: hidden; background: #f0f0f0; border: 1px solid var(--border);
+}
+.pdf-frame-wrap iframe { width: 100%; height: 100%; border: none; }
+.pdf-viewer-actions { display: flex; gap: 10px; margin-top: 14px; }
+.btn-full-download {
+  flex: 1; padding: 12px; background: var(--success-light); color: var(--success);
+  border-radius: var(--radius-sm); font-weight: 700; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-full-download svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* Announcements Modal */
+.ann-item {
+  padding: 14px; background: var(--bg); border-radius: var(--radius-sm);
+  margin-bottom: 10px; border-left: 3px solid var(--warning);
+}
+.ann-item-title { font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: var(--text); }
+.ann-item-msg { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+.ann-item-date { font-size: 11px; color: var(--text-light); margin-top: 6px; }
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 9000; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none; width: 90%; max-width: 440px;
+}
+.toast {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; color: white;
+  box-shadow: var(--shadow-md); animation: toast-in 0.3s ease;
+  pointer-events: auto;
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--primary); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== UTILITY ===== */
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, #F0F2FF 50%, var(--border) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skeleton-img { aspect-ratio: 16/9; }
+.skeleton-line { height: 14px; margin-bottom: 8px; }
+.skeleton-line.short { width: 60%; }
+</style>
+</head>
+<body>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="screen-auth" class="screen">
+  <div class="auth-top">
+    <div class="auth-logo-wrap">
+      <img src="https://i.postimg.cc/8kxWZLz3/20260226-201719.png" alt="Logo" onerror="this.parentElement.style.background='var(--primary)'">
+    </div>
+    <div class="auth-app-name">Gyan Kendra<br>Coaching Centre</div>
+    <div class="auth-tagline">Your gateway to academic excellence</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <!-- Login Form -->
+    <div class="auth-form active" id="form-login">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+        <div class="input-error" id="err-login-email"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+        <div class="input-error" id="err-login-password"></div>
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="handleLogin()">Login to Account</button>
+      <div class="auth-msg" id="login-msg"></div>
+    </div>
+    <!-- Signup Form -->
+    <div class="auth-form" id="form-signup">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" id="signup-name" placeholder="Enter your full name" autocomplete="name">
+        <div class="input-error" id="err-signup-name"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="signup-email" placeholder="you@example.com" autocomplete="email">
+        <div class="input-error" id="err-signup-email"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="signup-password" placeholder="Minimum 6 characters" autocomplete="new-password">
+        <div class="input-error" id="err-signup-password"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-input" type="password" id="signup-confirm" placeholder="Re-enter password" autocomplete="new-password">
+        <div class="input-error" id="err-signup-confirm"></div>
+      </div>
+      <button class="btn-primary" id="btn-signup" onclick="handleSignup()">Create Account</button>
+      <div class="auth-msg" id="signup-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE COMPLETE SCREEN ===== -->
+<div id="screen-profile" class="screen">
+  <div class="profile-complete-header">
+    <h1>Complete Profile</h1>
+    <p>Add your details to get started</p>
+  </div>
+  <div class="profile-complete-form">
+    <div class="section-card">
+      <div class="form-group">
+        <label class="form-label">Your Class / Grade</label>
+        <input class="form-input" type="text" id="pc-class" placeholder="e.g. Class 10, 12th, BA Final">
+        <div class="input-error" id="err-pc-class"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" id="pc-phone" placeholder="10-digit mobile number" maxlength="10">
+        <div class="input-error" id="err-pc-phone"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Full Address</label>
+        <input class="form-input" type="text" id="pc-address" placeholder="Your home address">
+        <div class="input-error" id="err-pc-address"></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveProfileComplete()">Save and Continue</button>
+    <div class="auth-msg" id="pc-msg" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="screen-app" class="screen">
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">
+        <img src="https://i.postimg.cc/8kxWZLz3/20260226-201719.png" alt="Logo">
+      </div>
+      <div>
+        <div class="header-title">Gyan Kendra</div>
+        <div class="header-subtitle">Coaching Centre</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openAnnouncements()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notif-badge" id="notif-badge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Contents -->
+  <!-- HOME TAB -->
+  <div class="tab-content active" id="tab-home">
+    <div class="home-welcome">
+      <div class="welcome-small">Welcome back</div>
+      <div class="welcome-name" id="welcome-name">Student</div>
+      <div class="welcome-subtitle">Explore our courses and start learning</div>
+    </div>
+    <!-- Slider -->
+    <div class="slider-section">
+      <div class="slider-wrap" id="slider-wrap">
+        <div class="slide active">
+          <div class="slide-placeholder">
+            <span>Loading slides...</span>
+          </div>
+        </div>
+        <div class="slider-dots" id="slider-dots"></div>
+      </div>
+    </div>
+    <!-- Announcements Banner -->
+    <div class="announcements-banner" id="ann-banner">
+      <div class="ann-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div class="ann-text">New announcements available</div>
+      <span class="ann-count" id="ann-count">0</span>
+    </div>
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <input class="search-input" type="search" id="course-search" placeholder="Search courses..." oninput="filterCourses()">
+    </div>
+    <!-- Courses -->
+    <div class="section-header">
+      <div class="section-title">All Courses</div>
+      <div class="section-count" id="course-count">0 courses</div>
+    </div>
+    <div class="courses-list" id="courses-list">
+      <!-- Skeleton loaders -->
+      <div class="course-card" id="skeleton-1">
+        <div class="skeleton skeleton-img"></div>
+        <div class="course-body">
+          <div class="skeleton skeleton-line" style="width:70%;height:18px"></div>
+          <div class="skeleton skeleton-line" style="width:100%"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY PURCHASES TAB -->
+  <div class="tab-content" id="tab-purchases">
+    <div style="padding:16px 16px 0">
+      <div class="section-title" style="margin-bottom:4px">My Purchases</div>
+      <p style="font-size:13px;color:var(--text-muted)">Track your course access requests</p>
+    </div>
+    <div class="purchases-list" id="purchases-list">
+      <div class="no-purchases">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <h3>No Purchases Yet</h3>
+        <p>Browse courses and request access to start learning</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="tab-content" id="tab-profile">
+    <div class="profile-hero">
+      <div class="profile-avatar">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="profile-hero-name" id="profile-hero-name">Student</div>
+      <div class="profile-hero-email" id="profile-hero-email">email@example.com</div>
+    </div>
+    <div class="profile-form">
+      <div class="profile-card">
+        <div class="profile-card-header">Personal Information</div>
+        <div class="profile-card-body">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" id="p-name" placeholder="Your full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class / Grade</label>
+            <input class="form-input" type="text" id="p-class" placeholder="e.g. Class 10">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-input" type="tel" id="p-phone" placeholder="10-digit number" maxlength="10">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Address</label>
+            <input class="form-input" type="text" id="p-address" placeholder="Your address">
+          </div>
+        </div>
+      </div>
+      <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+      <div class="save-feedback" id="save-feedback"></div>
+      <div style="height:16px"></div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-purchases" onclick="switchTab('purchases')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <span class="nav-label">My Courses</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== ANNOUNCEMENTS MODAL ===== -->
+<div class="modal-overlay" id="ann-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Announcements</div>
+      <button class="modal-close" onclick="closeModal('ann-modal')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="ann-modal-body">
+      <p style="text-align:center;color:var(--text-muted);font-size:14px">No announcements yet</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PDF VIEWER MODAL ===== -->
+<div class="modal-overlay" id="pdf-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="pdf-modal-title">PDF Viewer</div>
+      <button class="modal-close" onclick="closeModal('pdf-modal')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="pdf-frame-wrap">
+        <iframe id="pdf-iframe" src="" allowfullscreen></iframe>
+      </div>
+      <div class="pdf-viewer-actions">
+        <a class="btn-full-download" id="pdf-download-link" href="#" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COMMENT DELETE CONFIRMATION ===== -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-sheet" style="border-radius:var(--radius-lg)">
+    <div class="modal-handle"></div>
+    <div class="modal-body" style="padding:24px;text-align:center">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--danger-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <div style="font-family:var(--font-heading);font-size:18px;font-weight:700;margin-bottom:8px">Delete Comment?</div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px">This action cannot be undone.</p>
+      <div style="display:flex;gap:10px">
+        <button onclick="closeModal('confirm-modal')" style="flex:1;padding:12px;background:var(--bg);border-radius:var(--radius-sm);font-weight:600;font-size:14px;color:var(--text)">Cancel</button>
+        <button id="confirm-delete-btn" style="flex:1;padding:12px;background:var(--danger);color:white;border-radius:var(--radius-sm);font-weight:700;font-size:14px">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================================================
+// FIREBASE CONFIGURATION
+// ===================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBDL95p8piEIj141G4GSUBpd1K_KGBnjOM",
+  authDomain: "gyan-kendra.firebaseapp.com",
+  databaseURL: "https://gyan-kendra-default-rtdb.firebaseio.com",
+  projectId: "gyan-kendra",
+  storageBucket: "gyan-kendra.firebasestorage.app",
+  messagingSenderId: "257116066513",
+  appId: "1:257116066513:web:4e1c050e87e7be4eb0ebf0"
+};
+
+// ADMIN CONFIGURATION
+const ADMIN_EMAIL = "admin@gyankendra.com";
+const WHATSAPP_NUMBER = "917896723247";
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+// ===================================================
+// APP STATE
+// ===================================================
+let currentUser = null;
+let currentUserData = null;
+let allCourses = [];
+let sliderInterval = null;
+let currentSlide = 0;
+let slides = [];
+let pendingDeleteCommentPath = null;
+
+// ===================================================
+// UTILITY FUNCTIONS
+// ===================================================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-8px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function formatDate(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatDateTime(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function getDriveEmbedUrl(url) {
+  if (!url) return '';
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
+  return url;
+}
+
+function getDriveDownloadUrl(url) {
+  if (!url) return url;
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match) return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+  return url;
+}
+
+// ===================================================
+// SCREEN MANAGEMENT
+// ===================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===================================================
+// AUTH TAB SWITCHING
+// ===================================================
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'signup' && i === 1));
+  });
+  document.getElementById('form-login').classList.toggle('active', tab === 'login');
+  document.getElementById('form-signup').classList.toggle('active', tab === 'signup');
+  clearAuthErrors();
+}
+
+function clearAuthErrors() {
+  document.querySelectorAll('.input-error').forEach(e => { e.textContent = ''; e.classList.remove('show'); });
+  document.querySelectorAll('.auth-msg').forEach(m => { m.className = 'auth-msg'; m.textContent = ''; });
+}
+
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.classList.add('show'); }
+}
+
+function showAuthMsg(id, msg, type) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.className = `auth-msg ${type}`; }
+}
+
+// ===================================================
+// LOGIN
+// ===================================================
+async function handleLogin() {
+  clearAuthErrors();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  let valid = true;
+
+  if (!email) { showFieldError('err-login-email', 'Email is required'); valid = false; }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('err-login-email', 'Enter a valid email'); valid = false; }
+  if (!password) { showFieldError('err-login-password', 'Password is required'); valid = false; }
+  if (!valid) return;
+
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    showAuthMsg('login-msg', 'Please use the Admin Panel to login.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Logging in...';
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (err) {
+    let msg = 'Login failed. Please try again.';
+    if (err.code === 'auth/user-not-found') msg = 'No account found with this email.';
+    else if (err.code === 'auth/wrong-password') msg = 'Incorrect password.';
+    else if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try later.';
+    else if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+    showAuthMsg('login-msg', msg, 'error');
+    btn.disabled = false; btn.textContent = 'Login to Account';
+  }
+}
+
+// ===================================================
+// SIGNUP
+// ===================================================
+async function handleSignup() {
+  clearAuthErrors();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const confirm = document.getElementById('signup-confirm').value;
+  let valid = true;
+
+  if (!name) { showFieldError('err-signup-name', 'Full name is required'); valid = false; }
+  else if (name.length < 2) { showFieldError('err-signup-name', 'Name must be at least 2 characters'); valid = false; }
+  if (!email) { showFieldError('err-signup-email', 'Email is required'); valid = false; }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('err-signup-email', 'Enter a valid email'); valid = false; }
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) { showFieldError('err-signup-email', 'This email is reserved.'); valid = false; }
+  if (!password) { showFieldError('err-signup-password', 'Password is required'); valid = false; }
+  else if (password.length < 6) { showFieldError('err-signup-password', 'Password must be at least 6 characters'); valid = false; }
+  if (!confirm) { showFieldError('err-signup-confirm', 'Please confirm your password'); valid = false; }
+  else if (password !== confirm) { showFieldError('err-signup-confirm', 'Passwords do not match'); valid = false; }
+  if (!valid) return;
+
+  const btn = document.getElementById('btn-signup');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, password);
+    const uid = cred.user.uid;
+    await db.ref(`users/${uid}`).set({
+      name: name,
+      email: email,
+      role: 'student',
+      joinDate: Date.now(),
+      profileComplete: false
+    });
+    showAuthMsg('signup-msg', 'Account created! Complete your profile.', 'success');
+  } catch (err) {
+    let msg = 'Signup failed. Please try again.';
+    if (err.code === 'auth/email-already-in-use') msg = 'An account with this email already exists.';
+    else if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+    else if (err.code === 'auth/weak-password') msg = 'Password is too weak.';
+    showAuthMsg('signup-msg', msg, 'error');
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+
+// ===================================================
+// PROFILE COMPLETE
+// ===================================================
+async function saveProfileComplete() {
+  const cls = document.getElementById('pc-class').value.trim();
+  const phone = document.getElementById('pc-phone').value.trim();
+  const address = document.getElementById('pc-address').value.trim();
+  let valid = true;
+
+  document.querySelectorAll('#screen-profile .input-error').forEach(e => { e.textContent = ''; e.classList.remove('show'); });
+
+  if (!cls) { showFieldError('err-pc-class', 'Class is required'); valid = false; }
+  if (!phone) { showFieldError('err-pc-phone', 'Phone number is required'); valid = false; }
+  else if (!/^[6-9]\d{9}$/.test(phone)) { showFieldError('err-pc-phone', 'Enter valid 10-digit Indian mobile number'); valid = false; }
+  if (!address) { showFieldError('err-pc-address', 'Address is required'); valid = false; }
+  if (!valid) return;
+
+  try {
+    const uid = auth.currentUser.uid;
+    await db.ref(`users/${uid}`).update({
+      class: cls, phone: phone, address: address, profileComplete: true
+    });
+    currentUserData = { ...currentUserData, class: cls, phone, address, profileComplete: true };
+    loadApp();
+  } catch (err) {
+    const msg = document.getElementById('pc-msg');
+    msg.textContent = 'Failed to save. Please try again.';
+    msg.className = 'auth-msg error';
+  }
+}
+
+// ===================================================
+// LOGOUT
+// ===================================================
+async function handleLogout() {
+  try {
+    await auth.signOut();
+  } catch (err) {
+    showToast('Logout failed', 'error');
+  }
+}
+
+// ===================================================
+// AUTH STATE OBSERVER
+// ===================================================
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    currentUser = null;
+    currentUserData = null;
+    if (sliderInterval) clearInterval(sliderInterval);
+    showScreen('screen-auth');
+    return;
+  }
+
+  currentUser = user;
+
+  try {
+    const snap = await db.ref(`users/${user.uid}`).once('value');
+    currentUserData = snap.val();
+
+    if (!currentUserData) {
+      await db.ref(`users/${user.uid}`).set({
+        name: user.displayName || 'Student',
+        email: user.email,
+        role: 'student',
+        joinDate: Date.now(),
+        profileComplete: false
+      });
+      currentUserData = { name: user.displayName || 'Student', email: user.email, role: 'student', profileComplete: false };
+    }
+
+    if (!currentUserData.profileComplete) {
+      showScreen('screen-profile');
+    } else {
+      loadApp();
+    }
+  } catch (err) {
+    showToast('Error loading profile', 'error');
+    showScreen('screen-auth');
+  }
+});
+
+// ===================================================
+// LOAD MAIN APP
+// ===================================================
+function loadApp() {
+  showScreen('screen-app');
+  updateProfileDisplay();
+  loadSliders();
+  loadCourses();
+  loadPurchases();
+  loadAnnouncements();
+  setupProfileTab();
+}
+
+function updateProfileDisplay() {
+  const name = currentUserData?.name || 'Student';
+  document.getElementById('welcome-name').textContent = name;
+  document.getElementById('profile-hero-name').textContent = name;
+  document.getElementById('profile-hero-email').textContent = currentUser?.email || '';
+}
+
+// ===================================================
+// TAB SWITCHING
+// ===================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.getElementById(`nav-${tab}`).classList.add('active');
+}
+
+// ===================================================
+// SLIDERS
+// ===================================================
+function loadSliders() {
+  db.ref('sliders').on('value', (snap) => {
+    slides = [];
+    if (snap.exists()) {
+      snap.forEach(child => {
+        slides.push({ id: child.key, ...child.val() });
+      });
+      slides.sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+    renderSlider();
+  });
+}
+
+function renderSlider() {
+  const wrap = document.getElementById('slider-wrap');
+
+  if (sliderInterval) clearInterval(sliderInterval);
+
+  if (!slides.length) {
+    wrap.innerHTML = `<div class="slide active"><div class="slide-placeholder">No slides available</div></div><div class="slider-dots" id="slider-dots"></div>`;
+    return;
+  }
+
+  const slidesHTML = slides.map((s, i) =>
+    `<div class="slide ${i === 0 ? 'active' : ''}" id="slide-${i}">
+      <img src="${s.imageUrl}" alt="Slide ${i + 1}" onerror="this.parentElement.innerHTML='<div class=slide-placeholder>Image not available</div>'">
+    </div>`
+  ).join('');
+
+  const dotsHTML = slides.map((_, i) =>
+    `<div class="slider-dot ${i === 0 ? 'active' : ''}" id="dot-${i}"></div>`
+  ).join('');
+
+  wrap.innerHTML = slidesHTML + `<div class="slider-dots" id="slider-dots">${dotsHTML}</div>`;
+  currentSlide = 0;
+
+  if (slides.length > 1) {
+    sliderInterval = setInterval(nextSlide, 3000);
+  }
+}
+
+function nextSlide() {
+  const prev = currentSlide;
+  currentSlide = (currentSlide + 1) % slides.length;
+  const prevEl = document.getElementById(`slide-${prev}`);
+  const nextEl = document.getElementById(`slide-${currentSlide}`);
+  const prevDot = document.getElementById(`dot-${prev}`);
+  const nextDot = document.getElementById(`dot-${currentSlide}`);
+  if (prevEl) prevEl.classList.remove('active');
+  if (nextEl) nextEl.classList.add('active');
+  if (prevDot) prevDot.classList.remove('active');
+  if (nextDot) nextDot.classList.add('active');
+}
+
+// ===================================================
+// COURSES
+// ===================================================
+function loadCourses() {
+  db.ref('courses').on('value', (snap) => {
+    allCourses = [];
+    if (snap.exists()) {
+      snap.forEach(child => {
+        const c = child.val();
+        if (c.active !== false) {
+          allCourses.push({ id: child.key, ...c });
+        }
+      });
+    }
+    renderCourses(allCourses);
+  });
+}
+
+function filterCourses() {
+  const query = document.getElementById('course-search').value.trim().toLowerCase();
+  const filtered = allCourses.filter(c =>
+    c.title?.toLowerCase().includes(query) || c.description?.toLowerCase().includes(query)
+  );
+  renderCourses(filtered);
+}
+
+async function renderCourses(courses) {
+  const list = document.getElementById('courses-list');
+  const countEl = document.getElementById('course-count');
+  countEl.textContent = `${courses.length} course${courses.length !== 1 ? 's' : ''}`;
+
+  if (!courses.length) {
+    list.innerHTML = `<div class="no-courses">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <p>No courses found</p>
+    </div>`;
+    return;
+  }
+
+  const likesSnap = currentUser ? await db.ref(`likes`).once('value') : null;
+  const likesData = likesSnap ? likesSnap.val() || {} : {};
+
+  list.innerHTML = courses.map(course => {
+    const liked = currentUser && likesData[course.id] && likesData[course.id][currentUser.uid];
+    const likeCount = likesData[course.id] ? Object.keys(likesData[course.id]).length : 0;
+    const imgEl = course.imageUrl
+      ? `<img src="${course.imageUrl}" alt="${course.title}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=slide-placeholder style=height:100%;background:var(--primary-light)>${course.title}</div>'">`
+      : `<div class="slide-placeholder" style="height:100%;background:var(--primary-light)">${course.title}</div>`;
+    const price = course.price ? `<div class="course-price-badge">Rs. ${course.price}</div>` : '';
+
+    return `<div class="course-card" id="card-${course.id}">
+      <div class="course-image-wrap">
+        ${imgEl}
+        ${price}
+      </div>
+      <div class="course-body">
+        <div class="course-title">${course.title || 'Untitled Course'}</div>
+        <div class="course-desc">${course.description || ''}</div>
+        <div class="course-actions">
+          <button class="btn-like ${liked ? 'liked' : ''}" onclick="toggleLike('${course.id}')" id="like-btn-${course.id}">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span id="like-count-${course.id}">${likeCount}</span>
+          </button>
+          <button class="btn-comment" onclick="toggleComments('${course.id}')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Reviews
+          </button>
+          <button class="btn-purchase" onclick="purchaseCourse('${course.id}','${(course.title||'').replace(/'/g,"\'")}','${course.price||0}')">Purchase</button>
+        </div>
+      </div>
+      <div class="course-comments" id="comments-${course.id}">
+        <div class="comments-list" id="comment-list-${course.id}">
+          <div style="text-align:center;font-size:12px;color:var(--text-muted);padding:8px">Loading reviews...</div>
+        </div>
+        <div class="comment-input-wrap">
+          <input class="comment-input" type="text" id="comment-input-${course.id}" placeholder="Share your opinion...">
+          <button class="btn-send" onclick="addComment('${course.id}')">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================================================
+// LIKES
+// ===================================================
+async function toggleLike(courseId) {
+  if (!currentUser) { showToast('Please login to like courses', 'error'); return; }
+  const ref = db.ref(`likes/${courseId}/${currentUser.uid}`);
+  const snap = await ref.once('value');
+  const btn = document.getElementById(`like-btn-${courseId}`);
+  const countEl = document.getElementById(`like-count-${courseId}`);
+
+  if (snap.exists()) {
+    await ref.remove();
+    btn.classList.remove('liked');
+    const cur = parseInt(countEl.textContent) || 0;
+    countEl.textContent = Math.max(0, cur - 1);
+  } else {
+    await ref.set(true);
+    btn.classList.add('liked');
+    const cur = parseInt(countEl.textContent) || 0;
+    countEl.textContent = cur + 1;
+  }
+}
+
+// ===================================================
+// COMMENTS
+// ===================================================
+let activeCommentListeners = {};
+
+function toggleComments(courseId) {
+  const section = document.getElementById(`comments-${courseId}`);
+  const isShown = section.classList.contains('show');
+  section.classList.toggle('show', !isShown);
+
+  if (!isShown && !activeCommentListeners[courseId]) {
+    activeCommentListeners[courseId] = true;
+    db.ref(`comments/${courseId}`).on('value', (snap) => {
+      renderComments(courseId, snap.val() || {});
+    });
+  }
+}
+
+function renderComments(courseId, commentsData) {
+  const list = document.getElementById(`comment-list-${courseId}`);
+  if (!list) return;
+  const entries = Object.entries(commentsData);
+  if (!entries.length) {
+    list.innerHTML = '<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:8px">No reviews yet. Be the first!</div>';
+    return;
+  }
+  list.innerHTML = entries.map(([id, c]) => `
+    <div class="comment-item">
+      <div class="comment-author">${c.userName || 'Student'}</div>
+      <div class="comment-text">${c.text || ''}</div>
+      <div class="comment-time">${formatDateTime(c.date)}</div>
+    </div>
+  `).join('');
+}
+
+async function addComment(courseId) {
+  if (!currentUser) { showToast('Please login to add a review', 'error'); return; }
+  const input = document.getElementById(`comment-input-${courseId}`);
+  const text = input.value.trim();
+  if (!text) return;
+
+  try {
+    await db.ref(`comments/${courseId}`).push({
+      userId: currentUser.uid,
+      userName: currentUserData?.name || 'Student',
+      text: text,
+      date: Date.now()
+    });
+    input.value = '';
+    showToast('Review added!', 'success');
+  } catch (err) {
+    showToast('Failed to add review', 'error');
+  }
+}
+
+// ===================================================
+// PURCHASE
+// ===================================================
+async function purchaseCourse(courseId, courseTitle, price) {
+  if (!currentUser || !currentUserData) { showToast('Please login first', 'error'); return; }
+
+  const studentName = currentUserData.name || 'Student';
+  const studentClass = currentUserData.class || 'Not specified';
+
+  const existingSnap = await db.ref('purchases').orderByChild('studentId').equalTo(currentUser.uid).once('value');
+  let alreadyRequested = false;
+  if (existingSnap.exists()) {
+    existingSnap.forEach(child => {
+      if (child.val().courseId === courseId) alreadyRequested = true;
+    });
+  }
+  if (alreadyRequested) {
+    showToast('You have already requested this course', 'info');
+    return;
+  }
+
+  try {
+    const purchaseRef = db.ref('purchases').push();
+    await purchaseRef.set({
+      studentId: currentUser.uid,
+      studentName: studentName,
+      email: currentUser.email,
+      studentClass: studentClass,
+      courseId: courseId,
+      courseName: courseTitle,
+      price: price,
+      date: Date.now(),
+      status: 'pending'
+    });
+  } catch (err) {
+    showToast('Failed to record request', 'error');
+  }
+
+  const message = `Hello Sir,\n\nStudent Name: ${studentName}\nClass: ${studentClass}\nCourse Name: ${courseTitle}\n\nI would like to purchase this course.\n\nThank you.`;
+  const encodedMsg = encodeURIComponent(message);
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMsg}`;
+
+  showToast('Opening WhatsApp...', 'success');
+  setTimeout(() => {
+    window.open(whatsappUrl, '_blank');
+  }, 500);
+}
+
+// ===================================================
+// PURCHASES TAB
+// ===================================================
+function loadPurchases() {
+  if (!currentUser) return;
+  db.ref('purchases').orderByChild('studentId').equalTo(currentUser.uid).on('value', async (snap) => {
+    const purchases = [];
+    if (snap.exists()) {
+      snap.forEach(child => purchases.push({ id: child.key, ...child.val() }));
+    }
+    await renderPurchases(purchases);
+  });
+}
+
+async function renderPurchases(purchases) {
+  const list = document.getElementById('purchases-list');
+
+  if (!purchases.length) {
+    list.innerHTML = `<div class="no-purchases">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <h3>No Purchases Yet</h3>
+      <p>Browse courses and request access to start learning</p>
+    </div>`;
+    return;
+  }
+
+  const sorted = [...purchases].sort((a, b) => b.date - a.date);
+  let html = '';
+
+  for (const p of sorted) {
+    const statusClass = { pending: 'status-pending', approved: 'status-approved', denied: 'status-denied' }[p.status] || 'status-pending';
+    const statusLabel = { pending: 'Access Pending', approved: 'Access Granted', denied: 'Access Denied' }[p.status] || 'Pending';
+
+    let contentHtml = '';
+
+    if (p.status === 'approved') {
+      let pdfsHtml = '';
+      try {
+        const courseSnap = await db.ref(`courses/${p.courseId}`).once('value');
+        const courseData = courseSnap.val();
+
+        let deadlineHtml = '';
+        if (p.deadline) {
+          const deadlineDate = formatDate(p.deadline);
+          const expired = Date.now() > p.deadline;
+          if (expired) {
+            deadlineHtml = `<div class="deadline-info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Access expired on ${deadlineDate}
+            </div>`;
+            contentHtml = `<div class="purchase-content">${deadlineHtml}<p style="font-size:13px;color:var(--text-muted);text-align:center">Course access has expired. Contact your teacher.</p></div>`;
+          } else {
+            deadlineHtml = `<div class="deadline-info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Access valid until ${deadlineDate}
+            </div>`;
+          }
+        }
+
+        if (!contentHtml) {
+          if (courseData && courseData.pdfs) {
+            const pdfs = Object.entries(courseData.pdfs);
+            if (pdfs.length) {
+              pdfsHtml = `<div class="pdf-list">` + pdfs.map(([pdfId, pdf]) =>
+                `<div class="pdf-item">
+                  <div class="pdf-info">
+                    <div class="pdf-title">${pdf.title || 'Study Material'}</div>
+                    <div class="pdf-subtitle">PDF Document</div>
+                  </div>
+                  <div class="pdf-actions">
+                    <button class="btn-view" onclick="openPDFViewer('${(pdf.title||'PDF').replace(/'/g,"\\'")}','${pdf.driveLink||''}')">
+                      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      View
+                    </button>
+                    <a class="btn-download" href="${getDriveDownloadUrl(pdf.driveLink)}" target="_blank" download>
+                      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      Save
+                    </a>
+                  </div>
+                </div>`
+              ).join('') + `</div>`;
+            } else {
+              pdfsHtml = '<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:8px">No study materials added yet</p>';
+            }
+          } else {
+            pdfsHtml = '<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:8px">No study materials added yet</p>';
+          }
+          contentHtml = `<div class="purchase-content">${deadlineHtml}${pdfsHtml}</div>`;
+        }
+      } catch (err) {
+        contentHtml = '<div class="purchase-content"><p style="font-size:13px;color:var(--text-muted);text-align:center">Could not load materials</p></div>';
+      }
+    }
+
+    html += `<div class="purchase-card">
+      <div class="purchase-header">
+        <div class="purchase-course-title">${p.courseName || 'Course'}</div>
+        <div class="purchase-date">Requested on ${formatDate(p.date)}</div>
+        <div class="purchase-status ${statusClass}">${statusLabel}</div>
+      </div>
+      ${contentHtml}
+    </div>`;
+  }
+
+  list.innerHTML = html;
+}
+
+// ===================================================
+// PDF VIEWER
+// ===================================================
+function openPDFViewer(title, driveLink) {
+  document.getElementById('pdf-modal-title').textContent = title;
+  document.getElementById('pdf-iframe').src = getDriveEmbedUrl(driveLink);
+  document.getElementById('pdf-download-link').href = getDriveDownloadUrl(driveLink);
+  openModal('pdf-modal');
+}
+
+// ===================================================
+// PROFILE TAB
+// ===================================================
+function setupProfileTab() {
+  if (!currentUserData) return;
+  document.getElementById('p-name').value = currentUserData.name || '';
+  document.getElementById('p-class').value = currentUserData.class || '';
+  document.getElementById('p-phone').value = currentUserData.phone || '';
+  document.getElementById('p-address').value = currentUserData.address || '';
+}
+
+async function saveProfile() {
+  const name = document.getElementById('p-name').value.trim();
+  const cls = document.getElementById('p-class').value.trim();
+  const phone = document.getElementById('p-phone').value.trim();
+  const address = document.getElementById('p-address').value.trim();
+  const feedback = document.getElementById('save-feedback');
+
+  if (!name) { showToast('Name cannot be empty', 'error'); return; }
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) { showToast('Enter valid 10-digit phone number', 'error'); return; }
+
+  try {
+    await db.ref(`users/${currentUser.uid}`).update({ name, class: cls, phone, address });
+    currentUserData = { ...currentUserData, name, class: cls, phone, address };
+    document.getElementById('welcome-name').textContent = name;
+    document.getElementById('profile-hero-name').textContent = name;
+    feedback.textContent = 'Profile saved successfully!';
+    feedback.className = 'save-feedback success';
+    showToast('Profile updated!', 'success');
+    setTimeout(() => { feedback.className = 'save-feedback'; }, 3000);
+  } catch (err) {
+    feedback.textContent = 'Failed to save changes. Try again.';
+    feedback.className = 'save-feedback error';
+  }
+}
+
+// ===================================================
+// ANNOUNCEMENTS
+// ===================================================
+let announcementsData = [];
+
+function loadAnnouncements() {
+  db.ref('announcements').on('value', (snap) => {
+    announcementsData = [];
+    if (snap.exists()) {
+      snap.forEach(child => announcementsData.push({ id: child.key, ...child.val() }));
+    }
+    announcementsData.sort((a, b) => b.date - a.date);
+    updateAnnouncementUI();
+  });
+}
+
+function updateAnnouncementUI() {
+  const count = announcementsData.length;
+  const badge = document.getElementById('notif-badge');
+  const banner = document.getElementById('ann-banner');
+  const annCount = document.getElementById('ann-count');
+
+  if (count > 0) {
+    badge.textContent = count > 9 ? '9+' : count;
+    badge.classList.add('show');
+    banner.classList.add('show');
+    if (annCount) annCount.textContent = count;
+  } else {
+    badge.classList.remove('show');
+    banner.classList.remove('show');
+  }
+}
+
+function openAnnouncements() {
+  const body = document.getElementById('ann-modal-body');
+  if (!announcementsData.length) {
+    body.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:14px;padding:20px">No announcements at this time</p>';
+  } else {
+    body.innerHTML = announcementsData.map(a => `
+      <div class="ann-item">
+        <div class="ann-item-title">${a.title || 'Announcement'}</div>
+        <div class="ann-item-msg">${a.message || ''}</div>
+        <div class="ann-item-date">${formatDate(a.date)}</div>
+      </div>
+    `).join('');
+  }
+  openModal('ann-modal');
+}
+
+// ===================================================
+// MODAL CLOSE ON OVERLAY CLICK
+// ===================================================
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+      document.body.style.overflow = '';
+      if (this.id === 'pdf-modal') {
+        document.getElementById('pdf-iframe').src = '';
+      }
+    }
+  });
+});
+
+// ===================================================
+// KEYBOARD ENTER SUPPORT
+// ===================================================
+document.getElementById('login-email').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
+document.getElementById('login-password').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
+document.getElementById('signup-confirm').addEventListener('keypress', e => { if (e.key === 'Enter') handleSignup(); });
+</script>
+</body>
+</html>
